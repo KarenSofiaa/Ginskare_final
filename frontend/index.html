@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ginskare — Skincare Natural</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:    #F5F0E8;
+      --cream-d:  #EDE5D6;
+      --parchment:#D9CEB8;
+      --sage:     #7A8C6E;
+      --sage-d:   #5C6E52;
+      --terra:    #B07252;
+      --terra-d:  #8A5438;
+      --ink:      #2A2520;
+      --ink-m:    #6B6158;
+      --white:    #FEFCF8;
+      --radius:   2px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      cursor: none;
+    }
+
+    /* custom cursor */
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--terra);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    }
+    .cursor.hover { width: 32px; height: 32px; background: transparent; border: 1.5px solid var(--terra); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--parchment);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 2.5rem; height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 400; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--ink);
+    }
+    .logo em { font-style: italic; color: var(--sage); }
+    .nav-links {
+      display: flex; gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none; font-size: 12px; font-weight: 400;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--ink-m); transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--terra); }
+    .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+    .cart-btn {
+      display: flex; align-items: center; gap: 10px;
+      border: 1px solid var(--ink); background: transparent;
+      color: var(--ink); cursor: none;
+      padding: 9px 22px;
+      font-family: 'Jost', sans-serif; font-size: 11px;
+      font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: background 0.2s, color 0.2s;
+    }
+    .cart-btn:hover { background: var(--ink); color: var(--white); }
+    .cart-count {
+      background: var(--terra); color: var(--white);
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 500;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      cursor: none;
+    }
+    .user-chip img {
+      width: 28px; height: 28px; border-radius: 50%;
+      object-fit: cover; border: 1px solid var(--parchment);
+    }
+    .user-chip .user-name {
+      font-size: 12px; letter-spacing: 0.5px; color: var(--ink);
+    }
+    .user-chip .logout-link {
+      font-size: 11px; color: var(--ink-m); text-decoration: underline;
+      background: none; border: none; cursor: none; padding: 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      margin-top: 68px;
+      min-height: 88vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .hero-left {
+      background: var(--sage);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 5rem 4rem 5rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-left::before {
+      content: '';
+      position: absolute; top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+    }
+    .hero-left::after {
+      content: '';
+      position: absolute; bottom: -120px; left: -60px;
+      width: 400px; height: 400px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .hero-tag {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(255,255,255,0.6); margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hero-tag::before { content: ''; display: block; width: 30px; height: 1px; background: rgba(255,255,255,0.4); }
+    .hero-left h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(44px, 5vw, 72px);
+      font-weight: 300; line-height: 1.05;
+      color: var(--white); letter-spacing: -0.5px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-left h1 em { font-style: italic; }
+    .hero-left p {
+      font-size: 14px; font-weight: 300; line-height: 1.8;
+      color: rgba(255,255,255,0.75); max-width: 360px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-cta {
+      background: var(--white); color: var(--sage-d);
+      border: none; cursor: none;
+      padding: 14px 36px;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      transition: background 0.2s, color 0.2s;
+    }
+    .hero-cta:hover { background: var(--cream); }
+
+    .hero-right {
+      background: var(--cream-d);
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 3rem;
+      gap: 1rem; position: relative;
+    }
+    .hero-visual {
+      flex: 1; overflow: hidden; position: relative;
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-visual img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      display: block;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .hero-stats {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px; background: var(--parchment);
+      border: 1px solid var(--parchment);
+    }
+    .stat {
+      background: var(--cream-d); padding: 1.2rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; color: var(--terra);
+    }
+    .stat-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-m); margin-top: 2px; }
+
+    /* ── BANNER ── */
+    .banner {
+      background: var(--terra); color: var(--white);
+      text-align: center; padding: 14px;
+      font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 400;
+      overflow: hidden; white-space: nowrap;
+    }
+    .banner-track {
+      display: inline-flex; gap: 4rem;
+      animation: marquee 20s linear infinite;
+    }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      max-width: 1280px; margin: 0 auto;
+      padding: 4rem 2.5rem 2rem;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .section-head h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 3.5vw, 52px);
+      font-weight: 300; line-height: 1.1;
+    }
+    .section-head h2 em { font-style: italic; color: var(--sage); }
+    .section-head p { font-size: 13px; color: var(--ink-m); font-weight: 300; max-width: 300px; text-align: right; line-height: 1.7; }
+
+    /* ── FILTERS ── */
+    .filters {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 2.5rem 2rem;
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .filter-btn {
+      border: 1px solid var(--parchment);
+      background: transparent; color: var(--ink-m);
+      padding: 7px 20px; cursor: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: all 0.18s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--sage); color: var(--white); border-color: var(--sage);
+    }
+
+    /* ── PRODUCTS GRID ── */
+    .products {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 2.5rem 6rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1px; background: var(--parchment);
+      border: 1px solid var(--parchment);
+    }
+
+    /* ── PRODUCT CARD ── */
+    .card {
+      background: var(--white);
+      display: flex; flex-direction: column;
+      transition: background 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .card:hover { background: var(--cream); }
+    .card-img {
+      aspect-ratio: 1/1;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--cream);
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+    }
+    .card:hover .card-img { background: var(--cream-d); }
+    .card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .card:hover .card-img img { transform: scale(1.05); }
+    .badge {
+      position: absolute; top: 12px; left: 12px;
+      font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 10px; font-weight: 500;
+    }
+    .badge-new { background: var(--sage); color: var(--white); }
+    .badge-best { background: var(--terra); color: var(--white); }
+    .badge-bio { background: var(--ink); color: var(--white); }
+
+    .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-cat {
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--sage); font-weight: 500;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 400; line-height: 1.2; color: var(--ink);
+    }
+    .card-sub { font-size: 12px; color: var(--ink-m); font-weight: 300; font-style: italic; }
+    .card-desc { font-size: 12px; color: var(--ink-m); font-weight: 300; line-height: 1.7; flex: 1; margin-top: 4px; }
+    .card-footer {
+      padding: 0 1.5rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--cream-d); padding-top: 1rem; margin-top: 0.5rem;
+    }
+    .card-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 300; color: var(--ink);
+    }
+    .card-price span { font-family: 'Jost', sans-serif; font-size: 12px; color: var(--ink-m); font-weight: 300; }
+    .add-btn {
+      border: 1px solid var(--ink); background: transparent;
+      color: var(--ink); cursor: none;
+      padding: 8px 18px;
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: all 0.18s;
+    }
+    .add-btn:hover, .add-btn.added { background: var(--ink); color: var(--white); }
+    .add-btn.added { background: var(--sage); border-color: var(--sage); }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: var(--white);
+      padding: 12px 28px; font-size: 12px; letter-spacing: 1px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s; z-index: 500;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── CART DRAWER ── */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(42,37,32,0.5);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s; z-index: 200;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 440px; max-width: 100vw;
+      background: var(--white);
+      border-left: 1px solid var(--parchment);
+      transform: translateX(100%);
+      transition: transform 0.35s ease;
+      z-index: 201; display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 2rem;
+      border-bottom: 1px solid var(--cream-d);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 300; letter-spacing: 1px;
+    }
+    .close-btn {
+      background: transparent; border: 1px solid var(--parchment);
+      width: 32px; height: 32px; cursor: none;
+      font-size: 16px; color: var(--ink-m);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .close-btn:hover { background: var(--cream-d); }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .empty-cart { text-align: center; margin: auto; color: var(--ink-m); }
+    .empty-cart .emoji { font-size: 48px; display: block; margin-bottom: 16px; }
+    .empty-cart p { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 300; }
+    .cart-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px; border: 1px solid var(--cream-d);
+    }
+    .cart-item-img { font-size: 36px; width: 52px; text-align: center; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 400; }
+    .cart-item-price { font-size: 12px; color: var(--ink-m); font-weight: 300; margin-top: 2px; }
+    .cart-item-qty { display: flex; align-items: center; gap: 10px; }
+    .qty-btn {
+      width: 28px; height: 28px;
+      border: 1px solid var(--parchment); background: transparent; cursor: none;
+      font-size: 16px; color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .qty-btn:hover { background: var(--cream-d); }
+    .qty-num { font-size: 14px; font-weight: 400; min-width: 20px; text-align: center; }
+    .drawer-footer {
+      padding: 1.5rem 2rem 2rem;
+      border-top: 1px solid var(--cream-d);
+    }
+    .total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
+    .total-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-m); }
+    .total-value { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; }
+    .checkout-btn {
+      width: 100%; padding: 16px;
+      background: var(--sage); color: var(--white); border: none; cursor: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .checkout-btn:hover { background: var(--sage-d); }
+    .checkout-btn:disabled { background: var(--parchment); cursor: not-allowed; }
+    .stripe-note { text-align: center; font-size: 11px; color: var(--ink-m); margin-top: 10px; letter-spacing: 0.5px; }
+
+    /* ── MODAIS ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(42,37,32,0.6);
+      display: none; align-items: center; justify-content: center;
+      z-index: 300;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      padding: 2.5rem; width: 460px; max-width: calc(100vw - 2rem);
+      border: 1px solid var(--parchment);
+    }
+    .modal h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; margin-bottom: 0.4rem;
+    }
+    .modal-sub { font-size: 12px; color: var(--ink-m); margin-bottom: 2rem; letter-spacing: 0.5px; }
+    .modal-field { margin-bottom: 1.2rem; }
+    .modal-field label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-m); margin-bottom: 6px; }
+    .modal-field input {
+      width: 100%; border: 1px solid var(--parchment);
+      background: var(--cream); color: var(--ink);
+      padding: 11px 14px;
+      font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 300;
+      outline: none; transition: border-color 0.15s;
+    }
+    .modal-field input:focus { border-color: var(--sage); background: var(--white); }
+    .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 2rem; }
+    .modal-cancel {
+      flex: 1; padding: 13px;
+      border: 1px solid var(--parchment); background: transparent; cursor: none;
+      font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      transition: background 0.15s;
+    }
+    .modal-cancel:hover { background: var(--cream-d); }
+    .modal-pay {
+      flex: 2; padding: 13px;
+      background: var(--sage); color: var(--white); border: none; cursor: none;
+      font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .modal-pay:hover { background: var(--sage-d); }
+
+    /* SUCCESS */
+    .success-modal { text-align: center; }
+    .success-icon { font-size: 52px; display: block; margin-bottom: 1.5rem; }
+    .success-modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; margin-bottom: 0.5rem; }
+    .success-modal p { font-size: 13px; color: var(--ink-m); font-weight: 300; line-height: 1.8; margin-bottom: 1.5rem; }
+    .success-modal code {
+      display: block; background: var(--cream);
+      padding: 12px 16px; font-size: 11px; color: var(--ink-m);
+      margin-bottom: 1.5rem; text-align: left;
+      border: 1px solid var(--cream-d); line-height: 1.8; white-space: pre-wrap; word-break: break-all;
+    }
+    .close-modal-btn {
+      width: 100%; padding: 14px;
+      background: var(--terra); color: var(--white); border: none; cursor: none;
+      font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .close-modal-btn:hover { background: var(--terra-d); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: rgba(255,255,255,0.5);
+      text-align: center; padding: 2.5rem;
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    footer strong { color: rgba(255,255,255,0.85); font-weight: 400; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      nav .nav-links { display: none; }
+      .drawer { width: 100vw; }
+      .products { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-track">
+    <span>✦ Fórmulas 100% naturais</span>
+    <span>✦ Cruelty-free &amp; vegan</span>
+    <span>✦ Envio grátis acima de €50</span>
+    <span>✦ Ingredientes certificados bio</span>
+    <span>✦ Fórmulas 100% naturais</span>
+    <span>✦ Cruelty-free &amp; vegan</span>
+    <span>✦ Envio grátis acima de €50</span>
+    <span>✦ Ingredientes certificados bio</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Gin<em>sk</em>are</div>
+    <ul class="nav-links">
+      <li><a href="#" onclick="filterProducts('all',this);return false;">Todos</a></li>
+      <li><a href="#" onclick="filterProducts('rosto',this);return false;">Rosto</a></li>
+      <li><a href="#" onclick="filterProducts('corpo',this);return false;">Corpo</a></li>
+      <li><a href="#" onclick="filterProducts('olhos',this);return false;">Olhos</a></li>
+      <li><a href="#" onclick="filterProducts('essencial',this);return false;">Essenciais</a></li>
+    </ul>
+    <div class="nav-right">
+      <div id="auth-area">
+        <button class="cart-btn" id="login-btn" onclick="loginComGoogle()">Entrar com Google</button>
+      </div>
+      <button class="cart-btn" onclick="toggleDrawer()">
+        Carrinho
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Nova coleção — Primavera 2025</div>
+    <h1>Cuida da tua pele.<br><em>Naturalmente.</em></h1>
+    <p>Formulada com ingredientes botânicos selecionados, a Ginskare oferece rituais de beleza conscientes para uma pele radiante e saudável.</p>
+    <button class="hero-cta" onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">
+      Explorar coleção
+    </button>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual"><img src="images/hero.png" alt="Ginskare Hero" /></div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Natural</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0%</div>
+        <div class="stat-label">Parabenos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Bio</div>
+        <div class="stat-label">Certificado</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<div id="collection">
+  <div class="section-head">
+    <h2>A nossa<br><em>coleção</em></h2>
+    <p>Cada produto é criado com carinho e respeito pela natureza e pela tua pele.</p>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterProducts('all', this)">Todos</button>
+    <button class="filter-btn" onclick="filterProducts('rosto', this)">Rosto</button>
+    <button class="filter-btn" onclick="filterProducts('corpo', this)">Corpo</button>
+    <button class="filter-btn" onclick="filterProducts('olhos', this)">Olhos</button>
+    <button class="filter-btn" onclick="filterProducts('essencial', this)">Essenciais</button>
+  </div>
+
+  <div class="products" id="products-grid"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Ginskare</strong> — Skincare Natural &amp; Consciente &nbsp;·&nbsp; Simulação de ecommerce · Projeto Sistemas Distribuídos
+</footer>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+
+<!-- CART DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>O teu carrinho</h2>
+    <button class="close-btn" onclick="toggleDrawer()">✕</button>
+  </div>
+  <div class="drawer-items" id="drawer-items"></div>
+  <div class="drawer-footer">
+    <div class="total-row">
+      <span class="total-label">Total</span>
+      <span class="total-value" id="cart-total">€0,00</span>
+    </div>
+    <button class="checkout-btn" id="checkout-btn" onclick="openPaymentModal()">
+      Finalizar encomenda
+    </button>
+    <p class="stripe-note">🔒 Pagamento seguro via Stripe (modo teste)</p>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <h3>Confirmar encomenda</h3>
+    <p class="modal-sub">Vais ser redirecionado para a página segura do Stripe para introduzir os dados do cartão.</p>
+    <div class="modal-field">
+      <label>Email da conta</label>
+      <input type="email" id="pay-email" readonly />
+    </div>
+    <p class="stripe-note" style="text-align:left;margin-top:4px;">
+      💳 Usa o cartão de teste <strong>4242 4242 4242 4242</strong>, validade futura e CVC qualquer, na página do Stripe.
+    </p>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closePaymentModal()">Cancelar</button>
+      <button class="modal-pay" id="modal-pay-btn" onclick="irParaCheckoutStripe()">Pagar com Stripe <span id="modal-total"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal success-modal">
+    <span class="success-icon">✨</span>
+    <h3>Encomenda confirmada!</h3>
+    <p>O Stripe confirmou o pagamento, o webhook recebeu o evento <strong>payment_intent.succeeded</strong>,<br>
+    o RabbitMQ processou a mensagem e o worker atualizou a encomenda para <strong>PAID</strong>.</p>
+    <code id="order-id-display"></code>
+    <button class="close-modal-btn" onclick="closeSuccessModal()">Continuar a comprar</button>
+  </div>
+</div>
+
+<script>
+  /* ── CURSOR ── */
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('button, a, .card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+
+  /* ========== AUTENTICAÇÃO (auth_service - porta 8000) ========== */
+  const AUTH_API = 'http://localhost:8000';
+  let currentUser = null;
+
+  function loginComGoogle() {
+    window.location.href = `${AUTH_API}/auth/login`;
+  }
+
+  function logout() {
+    localStorage.removeItem('ginskare_token');
+    currentUser = null;
+    renderAuthArea();
+    showToast('Sessão terminada');
+  }
+
+  function renderAuthArea() {
+    const area = document.getElementById('auth-area');
+    if (currentUser) {
+      area.innerHTML = `
+        <div class="user-chip">
+          ${currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" alt="${currentUser.name}" />` : ''}
+          <span class="user-name">${currentUser.name || currentUser.email}</span>
+          <button class="logout-link" onclick="logout()">Sair</button>
+        </div>`;
+    } else {
+      area.innerHTML = `<button class="cart-btn" id="login-btn" onclick="loginComGoogle()">Entrar com Google</button>`;
+    }
+  }
+
+  async function carregarUtilizador() {
+    const token = localStorage.getItem('ginskare_token');
+    if (!token) { renderAuthArea(); return; }
+
+    try {
+      const response = await fetch(`${AUTH_API}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('sessão inválida');
+      currentUser = await response.json();
+    } catch (e) {
+      console.warn('[auth] Sessão inválida ou auth_service offline:', e);
+      localStorage.removeItem('ginskare_token');
+      currentUser = null;
+    }
+    renderAuthArea();
+  }
+
+  function capturarTokenDoCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (token) {
+      localStorage.setItem('ginskare_token', token);
+      // limpa o token da URL sem recarregar a página
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+
+  capturarTokenDoCallback();
+  carregarUtilizador();
+
+  /* ── PRODUCTS ── */
+  /* ========== PRODUCT SERVICE (porta 9000) ========== */
+  const PRODUCT_API = 'http://localhost:9000';
+  let PRODUCTS = [];
+
+  const BADGE_LABELS = { new:"Novidade", best:"Mais vendido", bio:"Certificado Bio" };
+
+  let cart = [];
+
+  async function loadProducts() {
+    try {
+      const response = await fetch(`${PRODUCT_API}/products`);
+      if (!response.ok) throw new Error('resposta não OK');
+      const data = await response.json();
+      // mapeia os campos do product_service para o formato usado pelos cards
+      PRODUCTS = data.map(p => ({
+        id: p.id,
+        name: p.name,
+        sub: p.sub || '',
+        desc: p.description || '',
+        price: p.price,
+        img: p.icon_url,
+        cat: p.category,
+        badge: p.badge,
+      }));
+    } catch (e) {
+      console.warn('[product_service] indisponível, a usar lista vazia:', e);
+      showToast('Product Service indisponível — liga o backend');
+      PRODUCTS = [];
+    }
+    renderProducts();
+  }
+
+  function renderProducts(filter = 'all') {
+    const grid = document.getElementById('products-grid');
+    const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+    grid.innerHTML = list.map(p => `
+      <div class="card">
+        <div class="card-img">
+          ${p.badge ? `<div class="badge badge-${p.badge}">${BADGE_LABELS[p.badge] || p.badge}</div>` : ''}
+          <img src="${p.img}" alt="${p.name}" />
+        </div>
+        <div class="card-body">
+          <div class="card-cat">${p.cat}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-sub">${p.sub}</div>
+          <div class="card-desc">${p.desc}</div>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">€${p.price.toFixed(2).replace('.',',')} <span>/ un.</span></div>
+          <button class="add-btn" id="btn-${p.id}" onclick="addToCart('${p.id}')">Adicionar</button>
+        </div>
+      </div>
+    `).join('');
+    // re-bind cursor events to new cards
+    document.querySelectorAll('.card, button').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+  }
+
+  function filterProducts(cat, el) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (el && el.classList) el.classList.add('active');
+    renderProducts(cat);
+  }
+
+  function addToCart(id) {
+    const p = PRODUCTS.find(p => String(p.id) === String(id));
+    if (!p) return;
+    const existing = cart.find(i => String(i.id) === String(id));
+    if (existing) existing.qty++;
+    else cart.push({ ...p, qty: 1 });
+    updateCartUI();
+    showToast(`${p.name} adicionado ao carrinho`);
+    const btn = document.getElementById(`btn-${id}`);
+    if (btn) { btn.textContent = '✓ Adicionado'; btn.classList.add('added'); setTimeout(() => { btn.textContent = 'Adicionar'; btn.classList.remove('added'); }, 1600); }
+  }
+
+  function changeQty(id, d) {
+    const item = cart.find(i => String(i.id) === String(id));
+    if (!item) return;
+    item.qty += d;
+    if (item.qty <= 0) cart = cart.filter(i => String(i.id) !== String(id));
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('cart-total').textContent = `€${total.toFixed(2).replace('.',',')}`;
+    document.getElementById('modal-total').textContent = `€${total.toFixed(2).replace('.',',')}`;
+    document.getElementById('checkout-btn').disabled = cart.length === 0;
+    const items = document.getElementById('drawer-items');
+    if (!cart.length) {
+      items.innerHTML = `<div class="empty-cart"><span class="emoji">🌿</span><p>O teu carrinho está vazio</p></div>`;
+      return;
+    }
+    items.innerHTML = cart.map(i => `
+      <div class="cart-item">
+        <div class="cart-item-img"><img src="${i.img}" alt="${i.name}" style="width:52px;height:52px;object-fit:cover;display:block;" /></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${i.name}</div>
+          <div class="cart-item-price">€${(i.price * i.qty).toFixed(2).replace('.',',')} · €${i.price.toFixed(2)} cada</div>
+        </div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty('${i.id}',-1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty('${i.id}',1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleDrawer() {
+    document.getElementById('drawer').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+
+  function openPaymentModal() {
+    if (!cart.length) return;
+    if (!currentUser) {
+      toggleDrawer();
+      showToast('Inicia sessão com a Google para finalizar a compra');
+      setTimeout(loginComGoogle, 1200);
+      return;
+    }
+    document.getElementById('pay-email').value = currentUser.email;
+    toggleDrawer();
+    document.getElementById('payment-modal').classList.add('open');
+  }
+
+  function closePaymentModal() { document.getElementById('payment-modal').classList.remove('open'); }
+  function closeSuccessModal() { document.getElementById('success-modal').classList.remove('open'); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  /* ========== ORDER SERVICE + STRIPE CHECKOUT (porta 3000) ========== */
+  const ORDER_API = 'http://localhost:3000';
+
+  // 13. Cria a order e a Stripe Checkout Session, depois redireciona para o Stripe
+  async function irParaCheckoutStripe() {
+    if (!currentUser) { loginComGoogle(); return; }
+    if (!cart.length) return;
+
+    const payBtn = document.getElementById('modal-pay-btn');
+    payBtn.disabled = true;
+    payBtn.textContent = 'A preparar pagamento...';
+
+    const items = cart.map(i => ({ product_id: i.id, quantity: i.qty }));
+
+    try {
+      const response = await fetch(`${ORDER_API}/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_id: currentUser.email,
+          items,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.detail || 'Falha ao criar a sessão de pagamento');
+      }
+
+      const { checkout_url } = await response.json();
+
+      // 18-19. Redireciona para a Stripe Checkout Page (hospedada pela Stripe)
+      window.location.href = checkout_url;
+    } catch (e) {
+      console.error('[checkout] erro:', e);
+      showToast('Não foi possível iniciar o pagamento. Verifica se o order_service está ligado.');
+      payBtn.disabled = false;
+      payBtn.textContent = 'Pagar com Stripe';
+    }
+  }
+
+  // Quando o Stripe redireciona de volta para cá (sucesso ou cancelamento)
+  async function tratarRegressoDoStripe() {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    const orderId = params.get('order_id');
+    if (!status) return;
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+
+    if (status === 'cancel') {
+      showToast('Pagamento cancelado.');
+      return;
+    }
+
+    if (status === 'success' && orderId) {
+      cart = []; updateCartUI();
+      document.getElementById('order-id-display').textContent = 'A confirmar pagamento...';
+      document.getElementById('success-modal').classList.add('open');
+
+      // 20-22. O webhook + worker atualizam a order para PAID de forma assíncrona;
+      // fazemos polling breve até isso acontecer (ou até desistirmos).
+      let order = null;
+      for (let tentativa = 0; tentativa < 8; tentativa++) {
+        order = await verificarStatusOrder(orderId);
+        if (order && order.status === 'PAID') break;
+        await new Promise(r => setTimeout(r, 1000));
+      }
+
+      if (order) {
+        document.getElementById('order-id-display').innerHTML = `
+          🧾 <strong>Detalhes da encomenda</strong><br><br>
+          <strong>Order ID:</strong> ${order.id}<br>
+          <strong>Status:</strong> ${order.status}<br>
+          <strong>Stripe Event ID:</strong> ${order.stripe_event_id || '— (ainda a aguardar o webhook)'}<br>
+        `;
+      } else {
+        document.getElementById('order-id-display').textContent =
+          `Order ID: ${orderId}\nNão foi possível confirmar o status (order_service offline?).`;
+      }
+    }
+  }
+
+  async function verificarStatusOrder(orderId) {
+    try {
+      const response = await fetch(`${ORDER_API}/orders/${orderId}`);
+      if (!response.ok) return null;
+      return await response.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  loadProducts();
+  updateCartUI();
+  tratarRegressoDoStripe();
+</script>
+</body>
+</html>
